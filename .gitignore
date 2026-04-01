@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.expo/
+__pycache__/
+*.pyc
+
+# Model files (too large for GitHub)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+chromadb_store*/
+medbert-pharma*/
+
+# Environment
+.env
+*.env.local
+venv/
+.conda/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+runs/
+
+# Logs
+*.log
+tensorboard/
+
+# Archives
+*.rar
+*.zip
+*.tar.gz
+
+# Colab
+.ipynb_checkpoints/
+
+# ngrok
+ngrok.yml

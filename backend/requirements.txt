@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+ultralytics
+chromadb
+torch
+transformers
+numpy<2.0
+requests
+pyngrok

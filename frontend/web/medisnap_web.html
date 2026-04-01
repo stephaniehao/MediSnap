@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MediSnap 智慧藥師</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1923; --bg-card: #1a2736; --bg-input: #243447;
+  --text: #e8edf2; --text-secondary: #8899aa; --text-muted: #5a6a7a;
+  --accent: #4a9eff; --accent-glow: rgba(74,158,255,0.25);
+  --border: rgba(255,255,255,0.08); --danger: #ff6b6b; --success: #4ecdc4;
+  --radius: 16px; --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+[data-theme="light"] {
+  --bg: #f0f4f8; --bg-card: #ffffff; --bg-input: #e8eef4;
+  --text: #1a2736; --text-secondary: #5a6a7a; --text-muted: #8899aa;
+  --accent: #2d7dd2; --accent-glow: rgba(45,125,210,0.15);
+  --border: rgba(0,0,0,0.08); --shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+.container{max-width:480px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 0 20px}
+.logo{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:13px;color:var(--text-secondary);font-weight:500}
+.theme-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hero{background:var(--bg-card);border-radius:var(--radius);padding:32px 20px;text-align:center;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.hero-icon{font-size:56px;margin-bottom:10px}
+.hero h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.hero p{font-size:13px;color:var(--text-secondary)}
+.preview-img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.preview-status{font-size:14px;color:var(--accent);font-weight:500}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.action-btn{display:flex;align-items:center;gap:10px;padding:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.action-btn:hover{border-color:var(--accent)}
+.action-btn .icon{font-size:20px;color:var(--accent)}
+.action-btn .label-sub{font-size:11px;color:var(--text-secondary);font-weight:400}
+.consult-bar{display:flex;gap:8px;margin-bottom:14px}
+.consult-input{flex:1;padding:12px 16px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.consult-input:focus{border-color:var(--accent)}
+.consult-input::placeholder{color:var(--text-muted)}
+.consult-submit{padding:12px 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.consult-submit:disabled{opacity:.5}
+.history-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.history-header h3{font-size:16px;font-weight:700}
+.history-clear{background:none;border:none;color:var(--accent);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.history-empty{font-size:14px;color:var(--text-secondary);padding:6px 0}
+.history-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;width:100%;text-align:left;font-family:inherit;color:var(--text)}
+.history-item:hover{border-color:var(--accent)}
+.history-item .hi-name{flex:1;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item .hi-time{font-size:11px;color:var(--text-secondary)}
+.result-area{display:none;margin-bottom:14px}
+.result-area.show{display:block}
+.drug-header{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.drug-name{font-size:20px;font-weight:900}
+.drug-sub{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.drug-badges{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.badge{padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.badge-tfda{background:rgba(78,205,196,.15);color:var(--success)}
+.section-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.section-title{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.section-content{font-size:14px;line-height:1.7;color:var(--text-secondary)}
+.warning-card{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.3);border-radius:var(--radius);padding:14px;margin-bottom:10px;font-size:13px;color:var(--danger);font-weight:500}
+.chat-area{display:none;flex-direction:column;margin-bottom:14px}
+.chat-area.show{display:flex}
+.chat-header{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.chat-avatar{width:44px;height:44px;background:var(--accent-glow);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.chat-info h3{font-size:15px;font-weight:700}
+.chat-info p{font-size:12px;color:var(--success)}
+.chat-messages{flex:1;overflow-y:auto;max-height:400px;margin-bottom:12px}
+.msg{margin-bottom:12px;display:flex}
+.msg.user{justify-content:flex-end}
+.msg.assistant{justify-content:flex-start}
+.msg-bubble{max-width:85%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.7;word-break:break-word}
+.msg.user .msg-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.assistant .msg-bubble{background:var(--bg-card);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+.msg-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.chat-input-bar{display:flex;gap:8px}
+.chat-input{flex:1;padding:12px 16px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.chat-input:focus{border-color:var(--accent)}
+.chat-input::placeholder{color:var(--text-muted)}
+.chat-send{padding:12px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:18px;cursor:pointer}
+.chat-send:disabled{opacity:.5}
+.back-btn{display:none;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;padding:8px 0;margin-bottom:10px}
+.back-btn.show{display:flex}
+.loading-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center}
+.loading-overlay.show{display:flex}
+.loading-box{background:var(--bg-card);border-radius:20px;padding:30px 40px;text-align:center;box-shadow:var(--shadow)}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:15px;font-weight:700}
+.footer{text-align:center;padding:16px 0;font-size:12px;color:var(--text-muted);line-height:1.6}
+#cameraInput,#fileInput{display:none}
+/* Drug Database */
+.drug-db-btn{display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:inherit;cursor:pointer;box-shadow:var(--shadow);margin-bottom:14px;width:100%}
+.drug-db-btn:hover{border-color:var(--accent)}
+.drug-db-btn .db-icon{width:44px;height:44px;border-radius:12px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;font-size:22px}
+.drug-db-btn .db-info{flex:1;text-align:left}
+.drug-db-btn .db-title{font-size:15px;font-weight:700}
+.drug-db-btn .db-sub{font-size:12px;color:var(--text-secondary)}
+.drug-db-btn .db-arrow{color:var(--text-muted);font-size:18px}
+#drugDbPage{display:none}
+.db-search{display:flex;align-items:center;gap:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);padding:0 14px;margin-bottom:16px}
+.db-search input{flex:1;padding:12px 0;background:none;border:none;color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.db-search input::placeholder{color:var(--text-muted)}
+.db-search .db-clear{background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;display:none}
+.db-section-header{display:flex;align-items:center;gap:10px;margin:16px 0 8px}
+.db-letter{width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.db-count{font-size:13px;color:var(--text-muted)}
+.db-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.db-item:hover{border-color:var(--accent)}
+.db-item-info{flex:1}
+.db-item-name{font-size:16px;font-weight:700}
+.db-item-dose{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.db-tag{padding:4px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.db-item-arrow{color:var(--text-muted);font-size:16px}
+.db-empty{text-align:center;padding:40px 0;color:var(--text-muted);font-size:15px}
+.db-page-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.db-page-title{font-size:18px;font-weight:800}
+.db-page-sub{font-size:12px;color:var(--text-secondary)}
+/* Picker overlay */
+.picker-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.picker-box{background:var(--bg-card);border-radius:var(--radius);padding:20px;max-width:400px;width:100%;max-height:70vh;overflow-y:auto;box-shadow:var(--shadow)}
+.picker-title{font-size:17px;font-weight:700;margin-bottom:14px}
+.picker-item{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.picker-item:hover{border-color:var(--accent);background:var(--accent-glow)}
+.picker-cancel{display:block;width:100%;padding:10px;margin-top:4px;background:none;border:none;color:var(--text-muted);font-size:14px;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div><div class="logo">MediSnap</div><div class="logo-sub">智慧藥師</div></div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+  </div>
+  <button class="back-btn" id="backBtn" onclick="goHome()">← 返回首頁</button>
+  <div id="homePage">
+    <div class="hero" id="heroCard">
+      <div class="hero-icon">💊</div>
+      <h2>掃描藥品，獲取完整衛教資訊</h2>
+      <p>支援 TFDA 仿單資料庫</p>
+    </div>
+    <div class="actions">
+      <button class="action-btn" onclick="document.getElementById('cameraInput').click()"><span class="icon">📷</span><div><div>拍照辨識</div><div class="label-sub">使用相機掃描</div></div></button>
+      <button class="action-btn" onclick="document.getElementById('fileInput').click()"><span class="icon">🖼️</span><div><div>上傳照片</div><div class="label-sub">從相簿選擇</div></div></button>
+    </div>
+    <button class="drug-db-btn" onclick="showDrugDb()"><div class="db-icon">📖</div><div class="db-info"><div class="db-title">藥品資料庫</div><div class="db-sub">瀏覽全部 15 種藥品</div></div><div class="db-arrow">›</div></button>
+    <div class="consult-bar">
+      <input type="text" class="consult-input" id="drugNameInput" placeholder="輸入藥品名稱查詢（至少 2 個字）..." onkeydown="if(event.key==='Enter')consultByName()">
+      <button class="consult-submit" onclick="consultByName()">查詢</button>
+    </div>
+    <div class="history-card"><div class="history-header"><h3>最近辨識</h3><button class="history-clear" onclick="clearHistory()">清除</button></div><div id="historyList"><div class="history-empty">尚無辨識紀錄</div></div></div>
+  </div>
+  <div id="drugDbPage">
+    <div class="db-page-header"><div class="db-page-title">📖 藥品資料庫</div></div>
+    <div class="db-search"><span>🔍</span><input type="text" id="dbSearchInput" placeholder="搜尋藥品 (中/英文)..." oninput="filterDrugDb()"><button class="db-clear" id="dbClearBtn" onclick="clearDbSearch()">✕</button></div>
+    <div id="drugDbList"></div>
+  </div>
+  <div class="result-area" id="resultArea"></div>
+  <div class="chat-area" id="chatArea">
+    <div class="chat-header"><div class="chat-avatar">🏥</div><div class="chat-info"><h3>MediSnap AI 藥師</h3><p>● 線上中・TFDA 仿單已載入</p></div></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-bar">
+      <input type="text" class="chat-input" id="chatInput" placeholder="輸入問題或藥品名稱（至少 2 個字）..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <div class="footer">＊本資訊僅供衛教參考，非診斷依據。用藥前請諮詢醫師或藥師。＊</div>
+</div>
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-box"><div class="spinner"></div><div class="loading-text">AI 辨識中...</div></div></div>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleImage(this)">
+<input type="file" id="fileInput" accept="image/*" onchange="handleImage(this)">
+
+<script>
+let currentDrugName='',isFollowup=false,isSending=false,entryMode='';
+
+// ===== History =====
+function getHistory(){try{return JSON.parse(localStorage.getItem('medisnap_history')||'[]')}catch(e){return[]}}
+function saveHistory(n){if(!n||n==='無法辨識')return;const h=getHistory();h.unshift({name:n,time:new Date().toLocaleString('zh-TW')});if(h.length>20)h.length=20;localStorage.setItem('medisnap_history',JSON.stringify(h));renderHistory()}
+function clearHistory(){localStorage.removeItem('medisnap_history');renderHistory()}
+function renderHistory(){
+  const l=document.getElementById('historyList'),h=getHistory();
+  if(!h.length){l.innerHTML='<div class="history-empty">尚無辨識紀錄</div>';return}
+  l.innerHTML=h.map(i=>`<button class="history-item" onclick="consultFromHistory('${i.name.replace(/'/g,"\\'")}')"><span>🕐</span><span class="hi-name">${i.name}</span><span class="hi-time">${i.time}</span><span>›</span></button>`).join('')}
+function consultFromHistory(n){doConsult(n,n)}
+document.addEventListener('DOMContentLoaded',renderHistory);
+
+// ===== Theme =====
+function toggleTheme(){const b=document.body,t=document.getElementById('themeBtn');if(b.getAttribute('data-theme')==='light'){b.removeAttribute('data-theme');t.textContent='☀️'}else{b.setAttribute('data-theme','light');t.textContent='🌙'}}
+
+// ===== Nav =====
+function goHome(){
+  document.getElementById('homePage').style.display='block';
+  document.getElementById('resultArea').className='result-area';document.getElementById('resultArea').innerHTML='';
+  document.getElementById('chatArea').className='chat-area';document.getElementById('backBtn').className='back-btn';
+  document.getElementById('chatMessages').innerHTML='';
+  document.getElementById('drugDbPage').style.display='none';
+  currentDrugName='';isFollowup=false;isSending=false;entryMode='';
+  document.getElementById('heroCard').innerHTML='<div class="hero-icon">💊</div><h2>掃描藥品，獲取完整衛教資訊</h2><p>支援 TFDA 仿單資料庫</p>';
+  if(document.getElementById('dbSearchInput')){document.getElementById('dbSearchInput').value='';document.getElementById('dbClearBtn').style.display='none';}
+}
+function showResultPage(){
+  document.getElementById('homePage').style.display='none';
+  document.getElementById('resultArea').className='result-area show';
+  document.getElementById('chatArea').className='chat-area show';
+  document.getElementById('backBtn').className='back-btn show';
+}
+function showLoading(s){document.getElementById('loadingOverlay').className=s?'loading-overlay show':'loading-overlay'}
+
+// ===== Scan (拍照/上傳) =====
+function handleImage(input){
+  const file=input.files[0];if(!file)return;
+  entryMode='scan';
+  const reader=new FileReader();
+  reader.onload=function(e){document.getElementById('heroCard').innerHTML=`<img src="${e.target.result}" class="preview-img"><div class="preview-status">⏳ 辨識中，請稍候...</div>`};
+  reader.readAsDataURL(file);
+  showLoading(true);
+  const fd=new FormData();fd.append('image',file);fd.append('question','這顆藥是什麼？有什麼副作用和注意事項？');
+  fetch('/analyze',{method:'POST',body:fd}).then(r=>r.json()).then(data=>{
+    showLoading(false);currentDrugName=data.drug_name;isFollowup=true;saveHistory(data.drug_name);
+    if(data.drug_name==='無法辨識'){document.getElementById('heroCard').innerHTML='<div class="hero-icon">❌</div><h2>無法辨識此藥品</h2><p>請重新拍攝或諮詢藥師</p>';return}
+    renderSections(data);showResultPage();
+  }).catch(err=>{showLoading(false);document.getElementById('heroCard').innerHTML=`<div class="hero-icon">⚠️</div><h2>連線失敗</h2><p>${err.message}</p>`});
+  input.value='';
+}
+
+// ===== Consult by Name — 先搜尋再選擇 =====
+function consultByName(){
+  const name=document.getElementById('drugNameInput').value.trim();
+  if(name.length<2){alert('請輸入至少 2 個字');return}
+  showLoading(true);
+  const fd=new FormData();fd.append('keyword',name);
+  fetch('/search',{method:'POST',body:fd}).then(r=>r.json()).then(data=>{
+    showLoading(false);
+    const results=data.results||[];
+    if(results.length===0){alert('找不到「'+name+'」相關藥品，請確認藥品名稱');return}
+    if(results.length===1){doConsult(results[0].drug_name,results[0].display);return}
+    showDrugPicker(results);
+  }).catch(err=>{showLoading(false);alert('搜尋失敗：'+err.message)});
+  document.getElementById('drugNameInput').value='';
+}
+
+function showDrugPicker(results){
+  // 移除舊的 picker
+  const old=document.getElementById('drugPicker');if(old)old.remove();
+  const overlay=document.createElement('div');
+  overlay.id='drugPicker';overlay.className='picker-overlay';
+  const box=document.createElement('div');box.className='picker-box';
+  box.innerHTML='<div class="picker-title">找到多個藥品，請選擇：</div>';
+  results.forEach(r=>{
+    const btn=document.createElement('button');btn.className='picker-item';
+    btn.textContent=r.display;
+    btn.onclick=function(){overlay.remove();doConsult(r.drug_name,r.display)};
+    box.appendChild(btn);
+  });
+  const cancel=document.createElement('button');cancel.className='picker-cancel';
+  cancel.textContent='取消';cancel.onclick=function(){overlay.remove()};
+  box.appendChild(cancel);
+  overlay.appendChild(box);
+  overlay.onclick=function(e){if(e.target===overlay)overlay.remove()};
+  document.body.appendChild(overlay);
+}
+
+function doConsult(drugName,displayName){
+  entryMode='consult';currentDrugName=drugName;isFollowup=false;showLoading(true);
+  const fd=new FormData();fd.append('drug_name',drugName);
+  fd.append('question','請提供此藥品的適應症、用法用量、常見副作用、禁忌症與交互作用。');
+  fd.append('is_followup','false');
+  fetch('/chat',{method:'POST',body:fd}).then(r=>r.json()).then(data=>{
+    showLoading(false);currentDrugName=data.drug_name;isFollowup=true;saveHistory(data.drug_name);
+    document.getElementById('resultArea').innerHTML='';showResultPage();
+    addChatMessage('user','查詢藥品：'+displayName);
+    addChatMessage('assistant',data.answer);
+  }).catch(err=>{showLoading(false);alert('連線失敗：'+err.message)});
+}
+
+// ===== Section Cards =====
+function renderSections(data){
+  const c=document.getElementById('resultArea');let html='';
+  let cits=[];try{cits=JSON.parse(data.citation)}catch(e){}
+  const m=cits.length>0?cits[0]:{};
+  const perm=m.permit_no||'',gen=m.generic_name||'',brand=m.brand_name||'';
+  html+=`<div class="drug-header"><div class="drug-name">${data.drug_name}</div>`;
+  if(gen)html+=`<div class="drug-sub">${gen}</div>`;
+  if(brand&&!data.drug_name.includes(brand))html+=`<div class="drug-sub">${brand}</div>`;
+  html+=`<div class="drug-badges">`;
+  if(perm&&perm.includes('第'))html+=`<span class="badge badge-tfda">✅ TFDA 已驗證</span>`;
+  if(perm&&!perm.includes('台灣未上市'))html+=`<span class="badge badge-tfda">📎 ${perm}</span>`;
+  html+=`</div></div>`;
+  const icons={'適應症':'📋','用法用量':'💊','常見副作用':'⚡','副作用':'⚡','禁忌症':'🚫','警語':'⚠️','藥物交互作用':'🔄','交互作用':'🔄'};
+  const parts=(data.answer||'').split(/【([^】]+)】/);
+  if(parts.length>1){for(let i=1;i<parts.length;i+=2){const t=parts[i],b=(parts[i+1]||'').trim(),ic=icons[t]||'📌';
+    if(t==='警語'&&b)html+=`<div class="warning-card">⚠️ ${b}</div>`;
+    else if(b)html+=`<div class="section-card"><div class="section-title">${ic} ${t}</div><div class="section-content">${b.replace(/\n/g,'<br>')}</div></div>`;}}
+  c.innerHTML=html;
+}
+
+// ===== Chat =====
+function sendChat(){
+  const input=document.getElementById('chatInput'),q=input.value.trim();
+  if(q.length<2)return;if(!currentDrugName)return;if(isSending)return;
+  isSending=true;input.disabled=true;document.querySelector('.chat-send').disabled=true;
+  addChatMessage('user',q);input.value='';
+  const fd=new FormData();fd.append('drug_name',currentDrugName);fd.append('question',q);fd.append('is_followup',isFollowup?'true':'false');
+  const tid=addTyping();
+  fetch('/chat',{method:'POST',body:fd}).then(r=>r.json()).then(data=>{
+    removeTyping(tid);currentDrugName=data.drug_name;isFollowup=true;addChatMessage('assistant',data.answer);
+  }).catch(err=>{removeTyping(tid);addChatMessage('assistant','抱歉，回應失敗，請再試一次。')})
+  .finally(()=>{isSending=false;input.disabled=false;document.querySelector('.chat-send').disabled=false;input.focus()});
+}
+function addChatMessage(r,c){const el=document.getElementById('chatMessages'),lb=r==='user'?'👤 你':'🏥 AI 藥師';
+  el.innerHTML+=`<div class="msg ${r}"><div><div class="msg-label">${lb}</div><div class="msg-bubble">${c.replace(/\n/g,'<br>')}</div></div></div>`;el.scrollTop=el.scrollHeight}
+function addTyping(){const el=document.getElementById('chatMessages'),id='t'+Date.now();
+  el.innerHTML+=`<div class="msg assistant" id="${id}"><div><div class="msg-label">🏥 AI 藥師</div><div class="msg-bubble" style="color:var(--text-muted)">思考中...</div></div></div>`;el.scrollTop=el.scrollHeight;return id}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove()}
+
+// ===== Drug Database =====
+const DRUG_DB = [
+  { brand:'Aspirin', chinese:'阿斯匹靈', dosage:'100mg', category:'預防血栓', color:'#FFB020' },
+  { brand:'Concor', chinese:'康肯', dosage:'5mg / 10mg', category:'降血壓', color:'#4A9EFF' },
+  { brand:'Eliquis', chinese:'艾必克凝', dosage:'2.5mg', category:'抗凝血', color:'#FF6B6B' },
+  { brand:'Esidrex', chinese:'艾思瑞', dosage:'25mg', category:'利尿劑', color:'#4ECDC4' },
+  { brand:'Eveness', chinese:'脈優', dosage:'10mg', category:'降血壓', color:'#4A9EFF' },
+  { brand:'Fixuric', chinese:'福避痛', dosage:'40mg', category:'降尿酸', color:'#B07AFF' },
+  { brand:'Fusix', chinese:'服利血', dosage:'40mg', category:'利尿劑', color:'#4ECDC4' },
+  { brand:'Glucophage XR', chinese:'庫魯化', dosage:'500mg', category:'降血糖', color:'#FF6B6B' },
+  { brand:'Natrilix SR', chinese:'鈉催離', dosage:'1.5mg', category:'利尿劑', color:'#4ECDC4' },
+  { brand:'Panadol', chinese:'普拿疼', dosage:'500mg', category:'止痛退燒', color:'#FFB020' },
+  { brand:'Physiotens', chinese:'飛速停', dosage:'0.2mg', category:'降血壓', color:'#4A9EFF' },
+  { brand:'Plavix', chinese:'保栓通', dosage:'75mg', category:'抗血小板', color:'#FF6B6B' },
+  { brand:'Sorbitrate', chinese:'硝化甘油', dosage:'5mg', category:'心絞痛', color:'#FF6B6B' },
+  { brand:'Xyzal', chinese:'驅異樂', dosage:'5mg', category:'抗過敏', color:'#B07AFF' },
+  { brand:'Zyloric', chinese:'乳利', dosage:'100mg', category:'降尿酸', color:'#B07AFF' },
+];
+
+function showDrugDb(){
+  document.getElementById('homePage').style.display='none';
+  document.getElementById('drugDbPage').style.display='block';
+  document.getElementById('backBtn').className='back-btn show';
+  renderDrugDb(DRUG_DB);
+}
+
+function renderDrugDb(drugs){
+  const grouped={};
+  drugs.forEach(d=>{const l=d.brand[0].toUpperCase();if(!grouped[l])grouped[l]=[];grouped[l].push(d)});
+  const letters=Object.keys(grouped).sort();
+  let html='';
+  if(letters.length===0){html='<div class="db-empty">🔍 找不到符合的藥品</div>';}
+  else{letters.forEach(l=>{
+    html+=`<div class="db-section-header"><div class="db-letter">${l}</div><div class="db-count">${grouped[l].length} 種</div></div>`;
+    grouped[l].forEach(d=>{
+      html+=`<div class="db-item" onclick="dbConsult('${d.brand.replace(/'/g,"\\'")}','${d.brand} ${d.chinese}')">
+        <div class="db-item-info"><div class="db-item-name">${d.brand} ${d.chinese}</div><div class="db-item-dose">${d.dosage}</div></div>
+        <div class="db-tag" style="background:${d.color}20;color:${d.color}">${d.category}</div>
+        <div class="db-item-arrow">›</div></div>`;
+    });
+  });}
+  document.getElementById('drugDbList').innerHTML=html;
+  document.querySelector('.db-sub').textContent='共 '+drugs.length+' 種 · brand_name A-Z';
+}
+
+function filterDrugDb(){
+  const q=document.getElementById('dbSearchInput').value.trim().toLowerCase();
+  document.getElementById('dbClearBtn').style.display=q?'block':'none';
+  const filtered=q?DRUG_DB.filter(d=>d.brand.toLowerCase().includes(q)||d.chinese.includes(q)):DRUG_DB;
+  renderDrugDb(filtered);
+}
+
+function clearDbSearch(){
+  document.getElementById('dbSearchInput').value='';
+  document.getElementById('dbClearBtn').style.display='none';
+  renderDrugDb(DRUG_DB);
+}
+
+function dbConsult(brand,display){
+  document.getElementById('drugDbPage').style.display='none';
+  doConsult(brand,display);
+}
+</script>
+</body>
+</html>
